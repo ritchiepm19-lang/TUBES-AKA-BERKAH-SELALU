@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Sentiment Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">A</span><div><strong>Sentiment</strong><small>ANALYZER</small></div></div>
+    <div class="nav-label">MENU UTAMA</div>
+    <a class="nav-item active" href="#dashboard">▦ <span>Dashboard</span></a>
+    <a class="nav-item" href="#dataset">▤ <span>Dataset</span></a>
+    <a class="nav-item" href="#analysis">⌕ <span>Analisis Sentimen</span></a>
+    <a class="nav-item" href="#performance">◷ <span>Performa Algoritma</span></a>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Sistem siap digunakan</div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><p class="eyebrow">E-COMMERCE INTELLIGENCE</p><h1>Amazon Sentiment Analyzer</h1><p class="muted">Analisis ulasan produk menggunakan Naive String Matching.</p></div>
+      <div class="algorithm-pill">● NAIVE STRING MATCHING</div>
+    </header>
+
+    <section id="dashboard" class="section">
+      <div class="section-heading"><div><h2>Ringkasan Analisis</h2><p class="muted">Ikhtisar hasil pemrosesan dataset.</p></div><span class="tag">Kompleksitas O(n × m)</span></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon blue">▤</span><p>Total Ulasan</p><strong id="totalStat">0</strong><small>Data yang dianalisis</small></article>
+        <article class="stat-card"><span class="stat-icon green">↗</span><p>Positif</p><strong id="positiveStat">0</strong><small id="positivePercent">0% dari ulasan</small></article>
+        <article class="stat-card"><span class="stat-icon red">↘</span><p>Negatif</p><strong id="negativeStat">0</strong><small id="negativePercent">0% dari ulasan</small></article>
+        <article class="stat-card"><span class="stat-icon purple">○</span><p>Netral</p><strong id="neutralStat">0</strong><small id="neutralPercent">0% dari ulasan</small></article>
+      </div>
+      <div class="panel chart-panel"><div class="panel-heading"><div><h3>Distribusi Sentimen</h3><p class="muted">Perbandingan kategori hasil analisis.</p></div><span class="tag">Live result</span></div><div class="chart-wrap"><canvas id="sentimentChart"></canvas><div id="chartEmpty" class="chart-empty">Upload dataset dan jalankan analisis untuk melihat grafik.</div></div></div>
+    </section>
+
+    <section id="dataset" class="section">
+      <div class="section-heading"><div><h2>Dataset Management</h2><p class="muted">Unggah file ulasan Amazon dalam format CSV.</p></div></div>
+      <div class="panel upload-panel">
+        <div class="upload-icon">⇧</div><h3>Upload Dataset CSV</h3><p class="muted">Pastikan file memiliki kolom teks seperti <code>text</code>, <code>review</code>, atau <code>content</code>.</p>
+        <label class="file-picker"><input type="file" id="csvFile" accept=".csv"><span id="fileName">Pilih file CSV</span></label>
+        <button id="uploadBtn" class="primary-btn">Upload Dataset</button>
+        <p id="uploadMessage" class="message"></p>
+      </div>
+      <div class="panel table-panel"><div class="panel-heading"><div><h3>Preview Ulasan</h3><p class="muted">Maksimal 8 data pertama setelah upload.</p></div><span id="datasetCount" class="tag">0 data</span></div>
+        <div class="table-scroll"><table><thead><tr><th>ID</th><th>Judul</th><th>Isi Ulasan</th><th>Rating</th></tr></thead><tbody id="previewBody"><tr><td colspan="4" class="empty-cell">Belum ada dataset.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="analysis" class="section">
+      <div class="section-heading"><div><h2>Analisis Sentimen</h2><p class="muted">Atur kamus kata dan jalankan pencocokan string.</p></div></div>
+      <div class="panel config-panel">
+        <div class="config-grid">
+          <div><label for="positiveWords">Kata positif</label><textarea id="positiveWords">good, great, excellent, amazing, love, comfortable, perfect, best, wonderful, easy</textarea><small>Pisahkan setiap kata dengan koma.</small></div>
+          <div><label for="negativeWords">Kata negatif</label><textarea id="negativeWords">bad, poor, terrible, awful, broken, disappointing, worst, waste, cheap, uncomfortable</textarea><small>Pisahkan setiap kata dengan koma.</small></div>
+        </div>
+        <div class="run-row"><div><label for="dataLimit">Jumlah ulasan diproses</label><input id="dataLimit" type="number" min="1" value="5000"></div><button id="analyzeBtn" class="primary-btn">▶ Jalankan Analisis</button></div>
+        <p id="analysisMessage" class="message"></p>
+      </div>
+      <div class="panel table-panel"><div class="panel-heading"><div><h3>Hasil Deteksi</h3><p class="muted">Hanya ulasan yang memuat kata dari kamus pencarian ditampilkan.</p></div><button id="downloadBtn" class="secondary-btn">↓ Download CSV</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Ulasan</th><th>Positif</th><th>Negatif</th><th>Hasil</th></tr></thead><tbody id="resultBody"><tr><td colspan="4" class="empty-cell">Belum ada hasil analisis.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="performance" class="section">
+      <div class="section-heading"><div><h2>Performa Algoritma</h2><p class="muted">Metrik eksekusi Naive String Matching.</p></div></div>
+      <div class="stats-grid performance-grid">
+        <article class="stat-card"><p>Waktu Eksekusi</p><strong id="timeStat">0 ms</strong><small>Waktu proses analisis</small></article>
+        <article class="stat-card"><p>Perbandingan Karakter</p><strong id="comparisonStat">0</strong><small>Total operasi pencocokan</small></article>
+        <article class="stat-card"><p>Kata Terdeteksi</p><strong id="matchStat">0</strong><small>Total kemunculan kata</small></article>
+      </div>
+      <div class="panel chart-panel">
+        <div class="panel-heading"><div><h3>Kurva Akumulasi Kata yang Cocok</h3><p class="muted">Jumlah kumulatif kata positif dan negatif yang ditemukan pada ulasan.</p></div><span class="tag">Line chart</span></div>
+        <div class="chart-wrap line-chart-wrap"><canvas id="sentimentTrendChart"></canvas><div id="trendChartEmpty" class="chart-empty">Jalankan analisis untuk melihat kurva sentimen.</div></div>
+      </div>
+      <div class="panel note-panel"><h3>Kompleksitas Teoretis</h3><div class="complexity">O(n × m)</div><p><b>n</b> adalah panjang teks dan <b>m</b> adalah panjang pattern. Pada implementasi ini, setiap kata dalam kamus dicari satu per satu pada setiap ulasan.</p></div>
+    </section>
+    <footer>Amazon Sentiment Analyzer · Proyek Algoritma Pencocokan String</footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
